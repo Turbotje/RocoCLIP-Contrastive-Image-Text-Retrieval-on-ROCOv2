@@ -1,0 +1,44 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# environment
+.venv
+
+
+# Training outputs & checkpoints 
+runs/
+**/runs/
+*.pt
+*.pth
+*.ckpt
+*.tfevents*
+
+# Dataset 
+data/
+**/data/
+*.parquet
+*.arrow
+*.jsonl
+
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Jupyter & OS clutter
+.ipynb_checkpoints/
+.DS_Store
+
+.vscode

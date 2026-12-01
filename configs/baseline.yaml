@@ -1,0 +1,15 @@
+seed: 42
+epochs: 4
+batch_size: 128
+lr_backbone: 1.0e-5
+lr_head: 1.0e-3
+weight_decay: 0.01
+warmup_frac: 0.05
+max_grad_norm: 1.0
+embed_dim: 256
+max_length: 96
+num_workers: 4
+log_every: 20
+data_dir: data
+out_dir: runs/baseline
+local_files_only: true

@@ -1,0 +1,54 @@
+
+
+[project]
+name = "rocov2clip"
+version = "0.1.0"
+description = "Contrastive medical vision-language retrieval baseline on ROCOv2"
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "torchvision",
+    "transformers",
+    "datasets",
+    "pillow",
+    "numpy",
+    "pyyaml",
+    "tensorboard",
+    "gradio",
+    "matplotlib>=3.11.2",
+    "umap-learn>=0.6.0",
+    "seaborn>=0.13.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+    "pre-commit",
+]
+
+[project.scripts]
+rocov2clip-train = "rocov2clip.train:main"
+rocov2clip-eval = "rocov2clip.evaluate:main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.9.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: needs network or pretrained model download"]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
