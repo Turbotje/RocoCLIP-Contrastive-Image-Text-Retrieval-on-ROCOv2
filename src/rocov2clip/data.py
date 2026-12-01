@@ -33,7 +33,7 @@ def build_transforms(image_size: int = 224) -> tuple[T.Compose, T.Compose]:
             ),  # Augmentation par crops
             T.ColorJitter(
                 brightness=0.2, contrast=0.2
-            ),  # pas forcément pertinent avec des images à contraste speciaux comme les X-ray ..., à tester sans
+            ),  
             T.ToTensor(),
             T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
         ]

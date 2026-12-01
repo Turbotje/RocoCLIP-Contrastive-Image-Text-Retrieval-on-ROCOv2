@@ -38,7 +38,7 @@ def train(
     use_amp = device.type == "cuda"
 
     amp_dtype = (
-        torch.bfloat16  # Entrainé avec 8go de vram mais un gros batch size pour la loss donc on réduit la précision
+        torch.bfloat16 
         if use_amp and torch.cuda.is_bf16_supported()
         else torch.float16
     )

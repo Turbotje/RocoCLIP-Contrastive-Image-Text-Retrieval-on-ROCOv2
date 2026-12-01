@@ -27,7 +27,7 @@ Training uses a symmetric contrastive loss so matched image–caption pairs move
 
 Given the gap of training data here versus the 400M image–text pairs in the OpenAI orginial paper, and the fine-grained nature of radiology scans, the results observed here are not unexpected.
 
-Even when exact top-1 caption retrieval is noisy at this early stage, the model begins grouping semantically related scans and captions (such as shared modalities or anatomical regions) and improving recall across epochs. Key takeaways from this baseline include:
+Key takeaways from this baseline include:
 
 - **False negatives in-batch:** Because standard CLIP treats every off-diagonal pair in a batch as a negative, distinct captions describing similar findings or generic imaging views can act as false negatives and push related pairs apart.
 
@@ -35,7 +35,9 @@ Even when exact top-1 caption retrieval is noisy at this early stage, the model 
 - **Hyperparameters & schedule:** I did not played with hyperparameters, data augmentation ... so improvments can also be made in this direction
 
 
-Here are some fancy results from the model, that can be generated with the **retrieval** notebook in /Demo
+### Results
+
+Even when exact top-1 caption retrieval is noisy at this early stage, the model begins grouping semantically related scans and captions (such as shared modalities or anatomical regions) and improving recall across epochs. 
 
 ![Image-to-Text Retrieval Example 1](docs/I2T_retrievalEX1.png)
 
