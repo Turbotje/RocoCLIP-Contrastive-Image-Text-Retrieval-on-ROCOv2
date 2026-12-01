@@ -12,7 +12,6 @@ This project applies a CLIP-style contrastive learning setup (Radford et al. 202
 
 Training uses a symmetric contrastive loss so matched image–caption pairs move closer together in the shared embedding space while unmatched pairs within the batch are pushed apart.
 
-> **Disclaimer:** This is only a hands-on learning side project trained on a single 8go GPU for only 4 epochs with basic settings, not a real project. 
 
 ### Dataset Statistics
 
