@@ -99,9 +99,7 @@ def build_optimizer(model: torch.nn.Module, cfg: Cfg) -> torch.optim.Optimizer:
             params = [
                 p
                 for p in model.parameters()
-                if p.requires_grad
-                and (id(p) in bb_ids) == is_bb
-                and (p.ndim >= 2) == decay
+                if p.requires_grad and (id(p) in bb_ids) == is_bb and (p.ndim >= 2) == decay
             ]
             if params:
                 groups.append(

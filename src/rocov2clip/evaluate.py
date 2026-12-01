@@ -18,7 +18,12 @@ from rocov2clip.model import MedCLIP
 
 
 @torch.no_grad()
-def evaluate(model: MedCLIP, loader: DataLoader, device: torch.device, ks: tuple[int, ...] = (1, 5, 10), ) -> dict[str, float]:
+def evaluate(
+    model: MedCLIP,
+    loader: DataLoader,
+    device: torch.device,
+    ks: tuple[int, ...] = (1, 5, 10),
+) -> dict[str, float]:
 
     if device.type == "cuda":
         torch.cuda.empty_cache()
@@ -81,8 +86,10 @@ def main(argv: list[str] | None = None) -> None:
 
     _, eval_tf = build_transforms(image_size=cfg.image_size)
 
-    dataset = RocoDataset(load_roco_split(cfg.data_dir, args.split),eval_tf,)
-
+    dataset = RocoDataset(
+        load_roco_split(cfg.data_dir, args.split),
+        eval_tf,
+    )
 
     collate = make_collate_fn(model.text.tokenizer, max_length=cfg.max_length)
     loader = DataLoader(

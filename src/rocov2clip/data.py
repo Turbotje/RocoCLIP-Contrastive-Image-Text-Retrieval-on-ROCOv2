@@ -11,7 +11,6 @@ from PIL import Image
 from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms as T
 
-
 # Pour normaliser les batchs comme ImageNet (données d'entrainement ViTb16)
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
@@ -26,19 +25,27 @@ class PadToSquare:
 
 
 def build_transforms(image_size: int = 224) -> tuple[T.Compose, T.Compose]:
-    train_tf = T.Compose([
-        PadToSquare(),
-        T.RandomResizedCrop(image_size, scale=(0.7, 1.0), ratio=(0.9, 1.1)),   #Augmentation par crops
-        T.ColorJitter(brightness=0.2, contrast=0.2),           # pas forcément pertinent avec des images à contraste speciaux comme les X-ray ..., à tester sans 
-        T.ToTensor(),
-        T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
-    ])
-    eval_tf = T.Compose([
-        PadToSquare(),
-        T.Resize((image_size, image_size)),
-        T.ToTensor(),
-        T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
-    ])
+    train_tf = T.Compose(
+        [
+            PadToSquare(),
+            T.RandomResizedCrop(
+                image_size, scale=(0.7, 1.0), ratio=(0.9, 1.1)
+            ),  # Augmentation par crops
+            T.ColorJitter(
+                brightness=0.2, contrast=0.2
+            ),  # pas forcément pertinent avec des images à contraste speciaux comme les X-ray ..., à tester sans
+            T.ToTensor(),
+            T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+        ]
+    )
+    eval_tf = T.Compose(
+        [
+            PadToSquare(),
+            T.Resize((image_size, image_size)),
+            T.ToTensor(),
+            T.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+        ]
+    )
     return train_tf, eval_tf
 
 

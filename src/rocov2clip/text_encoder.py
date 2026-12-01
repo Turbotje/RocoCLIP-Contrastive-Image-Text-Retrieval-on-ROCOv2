@@ -2,13 +2,8 @@
 
 import torch.nn as nn
 from transformers import AutoModel, AutoTokenizer
-from transformers.utils import logging as hf_logging
 
-
-MODEL_NAME = (
-    "microsoft/"
-    "BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
-)
+MODEL_NAME = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext"
 
 
 class TextEncoder(nn.Module):
@@ -16,14 +11,19 @@ class TextEncoder(nn.Module):
         super().__init__()
         self.grad_ckpt = grad_ckpt
 
-
-        self.tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME, local_files_only=local_files_only,)
-        self.backbone = AutoModel.from_pretrained(MODEL_NAME,local_files_only=local_files_only,)
-        
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            MODEL_NAME,
+            local_files_only=local_files_only,
+        )
+        self.backbone = AutoModel.from_pretrained(
+            MODEL_NAME,
+            local_files_only=local_files_only,
+        )
 
         if self.grad_ckpt and hasattr(self.backbone, "gradient_checkpointing_enable"):
-            self.backbone.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
-
+            self.backbone.gradient_checkpointing_enable(
+                gradient_checkpointing_kwargs={"use_reentrant": False}
+            )
 
         self.output_dim = self.backbone.config.hidden_size
 
@@ -45,5 +45,3 @@ class TextEncoder(nn.Module):
         # CLS representation
         features = outputs.last_hidden_state[:, 0, :]
         return features
-
-    

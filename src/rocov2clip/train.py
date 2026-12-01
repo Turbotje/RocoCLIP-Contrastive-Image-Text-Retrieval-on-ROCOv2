@@ -1,5 +1,3 @@
-
-import argparse
 import json
 import math
 import time
@@ -39,7 +37,8 @@ def train(
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_amp = device.type == "cuda"
 
-    amp_dtype = (torch.bfloat16                # Entrainé avec 8go de vram mais un gros batch size pour la loss donc on réduit la précision
+    amp_dtype = (
+        torch.bfloat16  # Entrainé avec 8go de vram mais un gros batch size pour la loss donc on réduit la précision
         if use_amp and torch.cuda.is_bf16_supported()
         else torch.float16
     )
@@ -65,7 +64,7 @@ def train(
     step = 0
     best = -1.0
 
-    if cfg.resume:                                               # last.pt dans runs/baseline
+    if cfg.resume:  # last.pt dans runs/baseline
         checkpoint = torch.load(cfg.resume, map_location=device)
 
         model.load_state_dict(checkpoint["model"])
@@ -80,8 +79,7 @@ def train(
         best = checkpoint["best"]
 
         print(
-            f"Resuming from {cfg.resume} | "
-            f"epoch={start_epoch} | step={step} | best_rsum={best:.3f}"
+            f"Resuming from {cfg.resume} | epoch={start_epoch} | step={step} | best_rsum={best:.3f}"
         )
 
     print(f"Device: {device}")
@@ -98,9 +96,7 @@ def train(
             for batch in train_loader:
                 images = batch["images"].to(device, non_blocking=True)
                 input_ids = batch["input_ids"].to(device, non_blocking=True)
-                attention_mask = batch["attention_mask"].to(
-                    device, non_blocking=True
-                )
+                attention_mask = batch["attention_mask"].to(device, non_blocking=True)
 
                 optimizer.zero_grad(set_to_none=True)
 
@@ -154,17 +150,11 @@ def train(
 
                         similarities = img_emb.float() @ txt_emb.float().T
 
-                        accuracy = (
-                            similarities.argmax(dim=1) == targets
-                        ).float().mean().item()
+                        accuracy = (similarities.argmax(dim=1) == targets).float().mean().item()
 
                     writer.add_scalar("train/loss", loss.item(), step)
-                    writer.add_scalar(
-                        "train/in_batch_i2t_acc", accuracy, step
-                    )
-                    writer.add_scalar(
-                        "train/grad_norm", grad_norm.item(), step
-                    )
+                    writer.add_scalar("train/in_batch_i2t_acc", accuracy, step)
+                    writer.add_scalar("train/grad_norm", grad_norm.item(), step)
                     writer.add_scalar(
                         "train/logit_scale",
                         model.logit_scale.exp().item(),
@@ -215,7 +205,8 @@ def train(
                 torch.save(
                     {
                         "model": model.state_dict(),
-                        "cfg": vars(cfg) if not hasattr(cfg, "__dataclass_fields__")
+                        "cfg": vars(cfg)
+                        if not hasattr(cfg, "__dataclass_fields__")
                         else __import__("dataclasses").asdict(cfg),
                         "metrics": val_metrics,
                         "epoch": epoch,
@@ -246,9 +237,7 @@ def train(
 
             # Append validation metrics to history.
             with open(out / "val_history.jsonl", "a", encoding="utf-8") as f:
-                f.write(
-                    json.dumps({"epoch": epoch, **val_metrics}) + "\n"
-                )
+                f.write(json.dumps({"epoch": epoch, **val_metrics}) + "\n")
 
             writer.flush()
 
@@ -272,21 +261,44 @@ def main(argv: list[str] | None = None) -> None:
         local_files_only=cfg.local_files_only,
     )
 
-
     train_tf, eval_tf = build_transforms(image_size=cfg.image_size)
 
-    train_dataset = RocoDataset(load_roco_split(cfg.data_dir, "train"), train_tf,)
+    train_dataset = RocoDataset(
+        load_roco_split(cfg.data_dir, "train"),
+        train_tf,
+    )
 
-    val_dataset = RocoDataset(load_roco_split(cfg.data_dir, "validation"), eval_tf,)
+    val_dataset = RocoDataset(
+        load_roco_split(cfg.data_dir, "validation"),
+        eval_tf,
+    )
 
-    collate_fn = make_collate_fn(model.text.tokenizer, max_length=cfg.max_length,)
+    collate_fn = make_collate_fn(
+        model.text.tokenizer,
+        max_length=cfg.max_length,
+    )
 
-    train_loader = DataLoader(train_dataset, batch_size=cfg.batch_size, shuffle=True, num_workers=cfg.num_workers,
-        collate_fn=collate_fn, pin_memory=(device.type == "cuda"), drop_last=True, persistent_workers=(cfg.num_workers > 0),)
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size=cfg.batch_size,
+        shuffle=True,
+        num_workers=cfg.num_workers,
+        collate_fn=collate_fn,
+        pin_memory=(device.type == "cuda"),
+        drop_last=True,
+        persistent_workers=(cfg.num_workers > 0),
+    )
 
-    val_loader = DataLoader(val_dataset, batch_size=cfg.batch_size, shuffle=False, num_workers=cfg.num_workers,
-        collate_fn=collate_fn, pin_memory=(device.type == "cuda"), drop_last=False, persistent_workers=(cfg.num_workers > 0),)
-
+    val_loader = DataLoader(
+        val_dataset,
+        batch_size=cfg.batch_size,
+        shuffle=False,
+        num_workers=cfg.num_workers,
+        collate_fn=collate_fn,
+        pin_memory=(device.type == "cuda"),
+        drop_last=False,
+        persistent_workers=(cfg.num_workers > 0),
+    )
 
     print(f"Training batches per epoch: {len(train_loader)}")
 

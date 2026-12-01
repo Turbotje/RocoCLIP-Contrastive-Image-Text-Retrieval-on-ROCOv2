@@ -39,10 +39,10 @@ def test_projection_head_shape() -> None:
 
 def test_medclip_forward_unit_norm_with_injected_encoders() -> None:
     model = MedCLIP(
-    embed_dim=64,
-    grad_ckpt=False,
-    vision_encoder=_DummyVisionEncoder(out_dim=32),
-    text_encoder=_DummyTextEncoder(out_dim=32),
+        embed_dim=64,
+        grad_ckpt=False,
+        vision_encoder=_DummyVisionEncoder(out_dim=32),
+        text_encoder=_DummyTextEncoder(out_dim=32),
     )
     images = torch.randn(4, 3, 224, 224)
     input_ids = torch.randint(0, 100, (4, 16))
@@ -60,7 +60,9 @@ def test_medclip_forward_unit_norm_with_injected_encoders() -> None:
 def test_medclip_pretrained_offline_smoke() -> None:
     model = MedCLIP(embed_dim=256, grad_ckpt=False, local_files_only=True)
     images = torch.randn(2, 3, 224, 224)
-    tok = model.text.tokenizer(["chest radiograph", "chest CT scan"],padding=True, return_tensors="pt")
+    tok = model.text.tokenizer(
+        ["chest radiograph", "chest CT scan"], padding=True, return_tensors="pt"
+    )
     img_emb, txt_emb, _ = model(images, tok["input_ids"], tok["attention_mask"])
     assert img_emb.shape == (2, 256)
     assert txt_emb.shape == (2, 256)

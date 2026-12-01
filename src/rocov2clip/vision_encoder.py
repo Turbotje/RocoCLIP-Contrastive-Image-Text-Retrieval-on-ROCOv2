@@ -1,4 +1,3 @@
-
 # src/models/vision_encoder.py
 
 

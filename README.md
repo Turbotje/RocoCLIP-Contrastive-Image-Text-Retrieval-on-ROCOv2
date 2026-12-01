@@ -6,7 +6,6 @@
 
 **ROCOv2** (*Radiology Objects in COntext version 2*) is a multimodal medical dataset of radiological images paired with captions and UMLS medical concepts (CUIs) extracted from the PMC Open Access Subset.
 
-This project applies a CLIP-style contrastive learning setup (Radford et al. 2021) to map radiological images and clinical captions into a shared embedding space using a pre-trained biomedical text encoder (BiomedBERT, Gu et al., 2020) and a Vision Transformer (VIT-B/16, Dosovitskiy et al., 2021) with projection heads.
 
 ![CLIP Architecture Overview](docs/clip.jpeg)
 
@@ -19,7 +18,6 @@ Training uses a symmetric contrastive loss so matched image–caption pairs move
 - **Train / Validation / Test splits:** 59,958 / 9,904 / 9,927
 - **Source:** [eltorio/ROCOv2-radiology on Hugging Face](https://huggingface.co/datasets/eltorio/ROCOv2-radiology)
 
-## Results
 
 ### Training Logs
 

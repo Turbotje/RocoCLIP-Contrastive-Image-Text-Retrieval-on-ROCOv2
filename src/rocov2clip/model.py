@@ -31,10 +31,13 @@ class MedCLIP(nn.Module):
         vision_encoder: Any = None,
         text_encoder: Any = None,
         pretrained: bool = True,
-        local_files_only: bool = True, ) -> None:
+        local_files_only: bool = True,
+    ) -> None:
         super().__init__()
         self.vision = vision_encoder or VisionEncoder(pretrained=pretrained, grad_ckpt=grad_ckpt)
-        self.text = text_encoder or TextEncoder(grad_ckpt=grad_ckpt, local_files_only=local_files_only)
+        self.text = text_encoder or TextEncoder(
+            grad_ckpt=grad_ckpt, local_files_only=local_files_only
+        )
         self.img_proj = ProjectionHead(self.vision.output_dim, embed_dim)
         self.txt_proj = ProjectionHead(self.text.output_dim, embed_dim)
         self.logit_scale = nn.Parameter(torch.tensor(math.log(1 / 0.07)))
