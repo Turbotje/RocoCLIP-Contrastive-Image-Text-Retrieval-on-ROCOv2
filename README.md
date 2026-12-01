@@ -1,61 +1,68 @@
--
-# Contrastive Language-Image Pretraining like model for a text-to-image retrieval with the ROCOv2 dataset (Radiology Object in COntext version 2).
+# RocoCLIP: Contrastive Image–Text Retrieval on ROCOv2
+
+![Text-to-Image Retrieval Example](docs/T2I_retrievalEX1.png)
 
 ## Introduction
 
-ROCOv2 is a multimodal dataset consisting of radiological images and associated medical concepts and captions extracted from the PMC Open Access Subset (citation). It contains 79,789 radiological images, each with a corresponding caption and medical concepts.
+**ROCOv2** (*Radiology Objects in COntext version 2*) is a multimodal medical dataset of radiological images paired with captions and UMLS medical concepts (CUIs) extracted from the PMC Open Access Subset.
 
-The goal of this analysis is to apply a CLIP based architecture (citation) to project both images and text embeddings into the same vectoriel space, thanks to a pre-trained text encoder (citation) and a ViT (citation).The aim of the CLIP model is to modify based on a contrastive loss function the weights of the projection head and of both models backbone to favor dimensionnaly close projections of corresponding images and texte. 
+This project applies a CLIP-style contrastive learning setup (Radford et al. 2021) to map radiological images and clinical captions into a shared embedding space using a pre-trained biomedical text encoder (BiomedBERT, Gu et al., 2020) and a Vision Transformer (VIT-B/16, Dosovitskiy et al., 2021) with projection heads.
 
+![CLIP Architecture Overview](docs/clip.jpeg)
 
-Since a CLIP notebook ReadMe can't exist without this image, here it is :
+Training uses a symmetric contrastive loss so matched image–caption pairs move closer together in the shared embedding space while unmatched pairs within the batch are pushed apart.
 
-![image](clip.jpeg)
-
-
-
-
-**This project being a side project I made to get hands on deep learning and not a real research one, it is of course neither optimized nor fully trained (3 epochs only on my laptop GPU). I used defaults settings and the default CLIP architecture, although better use of models, data and architectures are available now, see the Limitations part**
-
-
-
+> **Disclaimer:** This is only a hands-on learning side project trained on a single 8go GPU for only 4 epochs with basic settings, not a real project. 
 
 ### Dataset Statistics
 
-* 79,789 radiological images
-* 59,958 images in the training set
-* 9,904 images in the validation set
-* 9,927 images in the test set
-* 1,947 unique CUIs overall
-* 1,947 CUIs in the training set
-* 1,760 CUIs in the validation set
-* 1,754 CUIs in the test set
-
-Link: https://huggingface.co/datasets/eltorio/ROCOv2-radiology
+- **Total images:** 79,789 radiological images
+- **Train / Validation / Test splits:** 59,958 / 9,904 / 9,927
+- **Source:** [eltorio/ROCOv2-radiology on Hugging Face](https://huggingface.co/datasets/eltorio/ROCOv2-radiology)
 
 ## Results
 
-![image]()
+### Training Logs
+
+![Training Loss and Accuracy Curves](docs/training_logs.png)
+
+![Validation Recall Curves](docs/recall_logs.png)
+
+Given the gap of training data here versus the 400M image–text pairs in the OpenAI orginial paper, and the fine-grained nature of radiology scans, the results observed here are not unexpected.
+
+Even when exact top-1 caption retrieval is noisy at this early stage, the model begins grouping semantically related scans and captions (such as shared modalities or anatomical regions) and improving recall across epochs. Key takeaways from this baseline include:
+
+- **False negatives in-batch:** Because standard CLIP treats every off-diagonal pair in a batch as a negative, distinct captions describing similar findings or generic imaging views can act as false negatives and push related pairs apart.
+
+
+- **Hyperparameters & schedule:** I did not played with hyperparameters, data augmentation ... so improvments can also be made in this direction
+
+
+Here are some fancy results from the model, that can be generated with the **retrieval** notebook in /Demo
+
+![Image-to-Text Retrieval Example 1](docs/I2T_retrievalEX1.png)
+
+![Image-to-Text Retrieval Example 2](docs/I2T_retrievalEX2.png)
 
 
 
-## Limitations of CLIP in biology
+## Limitations & Domain Considerations
 
-Read : MedCLIP: Contrastive Learning from Unpaired Medical Images and Text (Wang et al, 2022), great article
+*See also: [MedCLIP: Contrastive Learning from Unpaired Medical Images and Text](https://arxiv.org/abs/2204.10987) (Wang et al., 2022).*
 
-* Clip-based architectures need a lot of data to have efficient zero shot performances (and not just retrieval task on the data it has been trained on), but medical data aren't the kind of data that can be scraped online
-
-* For the loss to successfully train the model, when you compute the cosine similarity matrix you want to have only the pair between one image and it's caption as a positive example, all remaining images and captions being negatives examples. But as the captions are different but can be semantically very close, this is probably not the case in many batchs. The authors of the paper above found a nice solution to partially overcome this with a similarity matrix on the captions.
-
+- **Data scale & availability:** Contrastive vision–language models typically rely on massive web-scale pretraining for strong zero-shot generalization, whereas curated medical imaging datasets are much smaller and harder to source due to privacy and domain constraints.
+- **Semantic false negatives & CUI overlap:** Many ROCOv2 captions share clinical phrasing, modalities, or underlying UMLS concepts (CUIs) across different cases. Masking or weighting negatives using caption or CUI similarity—as explored in medical contrastive work like MedCLIP—is a promising direction to reduce noisy gradients.
 
 ## Citation
 
-Pelka, O., Menze, B. H., & Rexhausen, S. E. (2023). Radiology Objects in COntext version 2 (ROCOv2): A multimodal dataset for medical image analysis. 
+Rocov2 dataset :
+
+> Pelka, O., Menze, B. H., & Rexhausen, S. E. (2023). *Radiology Objects in COntext version 2 (ROCOv2): A multimodal dataset for medical image analysis*.
 
 ## License
 
-The ROCOv2 dataset is licensed under the CC BY-NC-SA 4.0 license.
+The ROCOv2 dataset is distributed under the **CC BY-NC-SA 4.0** license. Please check the dataset terms before using or redistributing data or derivatives.
 
 ## Acknowledgments
 
-Thanks to the contributors behind RocoV2, to the great book "Hands-On Machine Learning With Scikit-Learn and Pytorch", to some similar notebooks I found online and the holy trinity Claude, ChatGPT and Gemini for the guidance.
+Thanks to the creators and maintainers of **ROCOv2**, the authors of *Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow*, and open notebooks that helped guide early experimentation. I also used LLM for coding assistance, debugging and brainstorming.
